@@ -1,0 +1,16 @@
+# Scraped site data (contains real student names/roll numbers/CGPAs) — never publish
+.cache/
+
+# Local test fixtures built from scraped data — real student records, not synthetic
+test_input.xlsx
+test_input_verified.xlsx
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Vercel
+.vercel
