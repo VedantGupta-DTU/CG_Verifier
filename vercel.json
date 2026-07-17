@@ -8,6 +8,6 @@
     }
   },
   "crons": [
-    { "path": "/ping", "schedule": "*/10 * * * *" }
+    { "path": "/ping", "schedule": "0 0 * * *" }
   ]
 }

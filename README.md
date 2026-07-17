@@ -74,3 +74,28 @@ A summary of all flagged rows is printed to the console.
 ```bash
 pip install -r requirements.txt   # requests, openpyxl
 ```
+
+## Deployment (Vercel)
+
+Live at **https://cgverifier001.vercel.app**.
+
+The app is fully stateless — `/verify` returns the verified workbook inline as
+base64 in the JSON response rather than stashing it server-side for a later
+download request. This matters on serverless platforms: consecutive requests
+from the same browser can land on different, independent container instances,
+so anything held in memory (or written to local disk) between requests would
+be invisible to whichever instance handles the next one. `verify_cgpa.py`'s
+page cache follows the same rule — it writes to `/tmp` (the only writable path
+in a Vercel function) and fails silently if that's not writable, rather than
+crashing the request.
+
+`GET /ping` is a zero-dependency health/warm-up endpoint (no file I/O, no
+network call) — cheap to hit on a schedule to reduce cold-start latency.
+`vercel.json` schedules a Vercel Cron hit once a day (`0 0 * * *`); Vercel's
+**Hobby plan rejects any cron schedule that runs more than once per day**
+(confirmed: a `*/10 * * * *` schedule failed the build with
+`cron_jobs_limits_reached`), so that's the most frequent built-in option
+available without upgrading to Pro. Once-a-day pinging won't meaningfully
+prevent cold starts by itself — for that, point an external scheduler (e.g.
+[cron-job.org](https://cron-job.org), UptimeRobot, or a scheduled GitHub
+Action) at `/ping` every 5–10 minutes instead.
